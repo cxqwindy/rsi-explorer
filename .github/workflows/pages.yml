@@ -1,0 +1,50 @@
+name: Publish RSI Explorer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - site.zip
+      - SHA256SUMS
+      - .github/workflows/pages.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify static display
+        run: |
+          sha256sum -c SHA256SUMS
+          unzip -q site.zip -d _site
+          test -f _site/index.html
+          test -f _site/evidence/coevoskills-skillsbench/index.html
+          test -z "$(find _site -type l)"
+          test -z "$(find _site -type f ! -name '*.html' ! -name '*.css' ! -name '*.js' ! -name 'mark.svg' ! -name '.nojekyll')"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
