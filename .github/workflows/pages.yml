@@ -23,14 +23,54 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Verify static display
+      - name: Verify static site, canonical URLs and sitemap
         run: |
           sha256sum -c SHA256SUMS
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import re, stat
+          import xml.etree.ElementTree as ET
+          
+          root = 'https://cxqwindy.github.io/rsi-explorer/'
+          with ZipFile('site.zip') as z:
+              keys = set()
+              indexed = set()
+              for i in z.infolist():
+                  name = i.filename
+                  if name in keys or str(PurePosixPath(name)) != name or name.startswith('/') or '..' in name.split('/') or '\\' in name or stat.S_ISLNK(i.external_attr >> 16):
+                      raise ValueError('Unsafe or duplicate entry: ' + name)
+                  keys.add(name)
+                  if name in {'sitemap.xml', 'mark.svg'} or re.fullmatch(r'_astro/[a-zA-Z0-9_.-]+\.(js|css)', name):
+                      continue
+                  if not re.fullmatch(r'((?:papers|evidence)/[a-z0-9-]+/|(?:framework|evidence|statistics|cite-data)/)?index\.html|404\.html', name):
+                      raise ValueError('Unexpected file: ' + name)
+                  page = z.read(i).decode('utf-8')
+                  robots = re.findall(r'<meta name="robots" content="([^"]+)"', page)
+                  canonical = re.findall(r'<link rel="canonical" href="([^"]+)"', page)
+                  if name == '404.html':
+                      if robots != ['noindex,nofollow'] or canonical:
+                          raise ValueError(name)
+                      continue
+                  limited = name in {'papers/tricog/index.html', 'papers/mempilot/index.html', 'papers/neuromem/index.html'}
+                  url = root + name.removesuffix('index.html')
+                  if robots != ['noindex,follow' if limited else 'index,follow'] or canonical != [url]:
+                      raise ValueError('Index policy: ' + name)
+                  if not limited:
+                      indexed.add(url)
+              if not {'index.html', '404.html', 'mark.svg', 'sitemap.xml', 'evidence/coevoskills-skillsbench/index.html'} <= keys:
+                  raise ValueError('Missing release files')
+              xml = ET.fromstring(z.read('sitemap.xml'))
+              locs = [item.text for item in xml.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+              if set(locs) != indexed or len(locs) != len(indexed):
+                  raise ValueError('Sitemap does not match the indexable pages')
+              print('Verified', len(keys), 'files and', len(locs), 'indexable URLs')
+          PY
           unzip -q site.zip -d _site
           test -f _site/index.html
           test -f _site/evidence/coevoskills-skillsbench/index.html
           test -z "$(find _site -type l)"
-          test -z "$(find _site -type f ! -name '*.html' ! -name '*.css' ! -name '*.js' ! -name 'mark.svg' ! -name '.nojekyll')"
+          test -z "$(find _site -type f ! -name '*.html' ! -name '*.css' ! -name '*.js' ! -name 'mark.svg' ! -name '.nojekyll' ! -path '_site/sitemap.xml')"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
