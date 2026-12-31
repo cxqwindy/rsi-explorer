@@ -1,15 +1,17 @@
 # RSI Explorer
 
-[Open RSI Explorer](https://cxqwindy.github.io/rsi-explorer/) · [Trace CoEvoSkills](https://cxqwindy.github.io/rsi-explorer/papers/coevoskills/) · [Inspect the SkillsBench comparison](https://cxqwindy.github.io/rsi-explorer/evidence/coevoskills-skillsbench/)
+[Explore the collection](https://cxqwindy.github.io/rsi-explorer/) · [Trace CoEvoSkills](https://cxqwindy.github.io/rsi-explorer/papers/coevoskills/) · [Inspect the SkillsBench comparison](https://cxqwindy.github.io/rsi-explorer/evidence/coevoskills-skillsbench/)
 
-Follow a result from one round of improvement into a later proposal or evaluation. Inspect the comparison, the measured outcome and the limits of the claim.
+Follow a result from one round of self-improvement into a later proposal or evaluation. Check how an experiment was designed, what the authors measured and how far the findings apply.
 
-## Display sample 01
+## Version 1.0.0
 
-This site contains three papers, four recursive connections and five evidence entries. CoEvoSkills is the reviewed case. Hyperagents and PRIME are illustrative previews. Statistics describe this sample only. For claims about experimental results, cite the original study.
+The collection covers 267 papers, 259 recursive connections and 110 evidence entries. A connection describes how a result is reused. It does not establish that reuse improved performance. The statistics describe the selected collection.
 
-The repository distributes a prebuilt static site. The archive contains HTML, CSS, JavaScript and the site mark. It excludes unpublished manuscripts, research source files and internal review materials. The Pages workflow verifies the archive against SHA256SUMS before publishing.
+For an experimental claim, cite the original study and the relevant page, figure or table. For a classification, cite RSI Explorer, the version, the record URL and your access date. See [Cite & Data](https://cxqwindy.github.io/rsi-explorer/cite-data/) for source coverage and counting rules.
 
-## Corrections
+## Access and corrections
 
-[Open an issue](https://github.com/cxqwindy/rsi-explorer/issues/new) with a link to the record, the field to correct and a published source with a figure, table or page number. Please keep private information out of public issues.
+The repository contains the prebuilt website. Its public pages include the records needed for browsing, searching and comparison. The site does not offer separate data tables or filtered exports. No open licence has been assigned to the collection. Linked works retain their own terms.
+
+[Report a correction](https://github.com/cxqwindy/rsi-explorer/issues) with the record URL, field and supporting source. Keep unpublished material out of public reports.
